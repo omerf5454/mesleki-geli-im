@@ -221,7 +221,9 @@
         </div>
     </div>
 
-    <script>
+       <script>
+        const scenarioText = "📖 SENARYO: Ahmet, bir metal atölyesinde çalışmaktadır. Sabah atölyeye girdiğinde torna tezgâhının kablosunun yürüme yolunun ortasından geçtiğini görür. Kablonun bir bölümü yıpranmış, içindeki teller açığa çıkmıştır. Biraz ileride yere makine yağı dökülmüştür. Ahmet acelesi olduğu için kimseye haber vermez ve baretini takmadan çalışmaya başlar. Bir süre sonra yağın üzerinde ayağı kayar, ancak tezgâha tutunarak düşmekten kurtulur. Ahmet yaralanmaz, atölyede de bir hasar oluşmaz.";
+
         const questions = [
             { cat: "Ahilik", q: "1. Ahilik kurumu yaklaşık kaç yıldır Anadolu'da varlığını sürdürmektedir ve toplumsal hayatın hangi alanlarını etkilemiştir?", a: "Yaklaşık 1000 yıldır; sosyal, ekonomik, dini, ahlaki, kültürel ve politik hayatı etkilemiştir." },
             { cat: "Ahilik", q: "2. Günümüzde işletmelerin kural tanımaz uygulamalarının ve kontrolsüz kâr arzularının önlenmesinde Ahilik kültürünün rolü nedir?", a: "İş hayatını dürüstlük ve ahlaki ilkelere dayandırarak sorumsuzluk ve kural tanımazlığın önüne geçmesidir." },
@@ -236,10 +238,11 @@
             { cat: "İSG", q: "11. Sağlık ve güvenlik işaretlerinde renklerin anlamları nelerdir?", a: "Kırmızı: Yasak/Tehlike/Yangın | Sarı: Uyarı/Dikkat | Mavi: Zorunluluk | Yeşil: Acil çıkış/İlk yardım/Güvenli bölge." },
             { cat: "İSG", q: "12. Fiziksel risk etkenlerinden üç tanesini yazınız.", a: "Gürültü, titreşim, yetersiz aydınlatma." },
             { cat: "İSG", q: "13. Kimyasal risk etkenlerinden üç tanesini yazınız.", a: "Toz, gaz, duman." },
-            { cat: "Senaryo", q: "14. (Ahmet Senaryosu) Tehlikeli durumlardan üç tanesini ve yol açabilecekleri riskleri yazınız.", a: "• Yoldan geçen kablo -> Takılıp düşme\n• Açıktaki teller -> Elektrik çarpması, yangın\n• Yere dökülen yağ -> Kayıp düşme" },
-            { cat: "Senaryo", q: "15. (Ahmet Senaryosu) Bu durumlar için alınması gereken tedbirler nelerdir?", a: "• Kablo: Kanal içinden/duvar kenarından geçirilir.\n• Teller: Enerji kesilir, yetkili değiştirir.\n• Yağ: Uyarı levhası konur, hemen temizlenir." },
-            { cat: "Senaryo", q: "16. Ahmet'in ayağının kayması iş kazası mı, ramak kala olay mıdır? Neden?", a: "Ramak kala olaydır. Çünkü zarar verme ihtimali olduğu hâlde yaralanma veya hasar olmadan atlatılmıştır." }
+            { cat: "Senaryo", hasScenario: true, q: "14. Senaryodaki tehlikeli durumlardan üç tanesini ve yol açabilecekleri riskleri yazınız.", a: "• Yoldan geçen kablo -> Takılıp düşme\n• Açıktaki teller -> Elektrik çarpması, yangın\n• Yere dökülen yağ -> Kayıp düşme" },
+            { cat: "Senaryo", hasScenario: true, q: "15. Bu durumlar için alınması gereken tedbirler nelerdir?", a: "• Kablo: Kanal içinden/duvar kenarından geçirilir.\n• Teller: Enerji kesilir, yetkili değiştirir.\n• Yağ: Uyarı levhası konur, hemen temizlenir." },
+            { cat: "Senaryo", hasScenario: true, q: "16. Ahmet'in ayağının kayması iş kazası mı, ramak kala olay mıdır? Neden?", a: "Ramak kala olaydır. Çünkü zarar verme ihtimali olduğu hâlde yaralanma veya hasar olmadan atlatılmıştır." }
         ];
+
         function switchTab(e, tabId) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -255,9 +258,16 @@
             const card = document.getElementById('flashcard');
             card.classList.remove('flipped');
             setTimeout(() => {
-                document.getElementById('q-category').innerText = questions[currentIndex].cat;
-                document.getElementById('q-text').innerText = questions[currentIndex].q;
-                document.getElementById('a-text').innerText = questions[currentIndex].a;
+                const currentQ = questions[currentIndex];
+                document.getElementById('q-category').innerText = currentQ.cat;
+                
+                if (currentQ.hasScenario) {
+                    document.getElementById('q-text').innerHTML = `<div class="scenario-box">${scenarioText}</div><strong>${currentQ.q}</strong>`;
+                } else {
+                    document.getElementById('q-text').innerText = currentQ.q;
+                }
+
+                document.getElementById('a-text').innerText = currentQ.a;
                 document.getElementById('card-counter').innerText = `Soru ${currentIndex + 1} / ${questions.length}`;
                 document.getElementById('learned-counter').innerText = `Öğrenilen: ${learnedSet.size}`;
                 document.getElementById('progress-fill').style.width = `${(learnedSet.size / questions.length) * 100}%`;
@@ -284,8 +294,10 @@
             const shuffled = [...questions].sort(() => 0.5 - Math.random()).slice(0, 7);
 
             shuffled.forEach((item, idx) => {
+                const scenarioHTML = item.hasScenario ? `<div class="scenario-box">${scenarioText}</div>` : '';
                 container.innerHTML += `
                     <div class="exam-card">
+                        ${scenarioHTML}
                         <h3>Soru ${idx + 1}: ${item.q.replace(/^\d+\.\s*/, '')}</h3>
                         <textarea placeholder="Aklında kalan anahtar kelimeleri buraya yaz..."></textarea>
                         <div class="answer-reveal">
@@ -335,5 +347,6 @@
         renderCard();
         loadGame();
     </script>
+
 </body>
 </html>
