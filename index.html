@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesleki Gelişim Atölyesi - Sınav Çalışma</title>
+    <link rel="stylesheet" href="stayle.css">
+</head>
+
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            max-width: 600px;
+        }
+        header h1 { font-size: 1.8rem; color: var(--accent); margin-bottom: 8px; }
+        header p { color: var(--muted); font-size: 0.95rem; }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tab-btn {
+            background: var(--card);
+            color: var(--text);
+            border: 2px solid transparent;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+        }
+        .container { width: 100%; max-width: 650px; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--card);
+            border-radius: 5px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+        .flashcard-wrapper { perspective: 1000px; height: 280px; cursor: pointer; margin-bottom: 20px; }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .card-back { transform: rotateY(180deg); background: #1e293b; border: 2px solid var(--accent); }
+        .badge {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 0.8rem;
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .hint { position: absolute; bottom: 15px; font-size: 0.8rem; color: var(--muted); }
+        .card-text { font-size: 1.15rem; line-height: 1.5; white-space: pre-line; }
+        .controls { display: flex; gap: 12px; justify-content: center; }
+        .btn { padding: 12px 20px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1rem; transition: 0.2s; }
+        .btn-primary { background: var(--accent); color: #0f172a; }
+        .btn-primary:hover { background: var(--accent-hover); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .exam-card { background: var(--card); padding: 20px; border-radius: 14px; margin-bottom: 15px; }
+        .exam-card h3 { font-size: 1.05rem; margin-bottom: 12px; color: var(--accent); }
+        textarea {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 65px;
+            margin-bottom: 10px;
+        }
+        .answer-reveal {
+            display: none;
+            background: rgba(34, 197, 94, 0.15);
+            border-left: 4px solid var(--success);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+        .game-box { background: var(--card); padding: 25px; border-radius: 16px; text-align: center; }
+        .color-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .color-btn { padding: 18px; border: none; border-radius: 12px; font-weight: bold; font-size: 1.1rem; cursor: pointer; color: white; transition: transform 0.1s; }
+        .color-btn:active { transform: scale(0.96); }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛠️ Mesleki Gelişim Sınav Kampı</h1>
+        <p>16 soruluk havuzdan akılda kalıcı pratik yap!</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'cards')">🗂️ Bilgi Kartları</button>
+        <button class="tab-btn" onclick="switchTab(event, 'exam')">📝 7 Soruluk Deneme</button>
+        <button class="tab-btn" onclick="switchTab(event, 'game')">🎮 İSG Renk Oyunu</button>
+    </div>
+
+    <div class="container">
+        <!-- BÖLÜM 1: BİLGİ KARTLARI -->
+        <div id="cards" class="section active">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem;">
+                <span id="card-counter">Soru 1 / 16</span>
+                <span id="learned-counter">Öğrenilen: 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+            <div class="flashcard-wrapper" onclick="flipCard()">
+                <div class="flashcard" id="flashcard">
+                    <div class="card-face card-front">
+                        <span class="badge" id="q-category">Ahilik</span>
+                        <div class="card-text" id="q-text">Soru yükleniyor...</div>
+                        <span class="hint">Cevabı görmek için karta tıkla 🔄</span>
+                    </div>
+                    <div class="card-face card-back">
+                        <span class="badge">Cevap</span>
+                        <div class="card-text" id="a-text">Cevap yükleniyor...</div>
+                        <span class="hint">Soruya dönmek için tekrar tıkla 🔄</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-danger" onclick="nextCard(false)">❌ Tekrar Bakayım</button>
+                <button class="btn btn-success" onclick="nextCard(true)">✅ Bunu Bildim!</button>
+            </div>
+        </div>
+
+        <!-- BÖLÜM 2: 7 SORULUK DENEME SINAVI -->
+        <div id="exam" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <p style="color: var(--muted);">Rastgele seçilmiş 7 sınav sorusu:</p>
+                <button class="btn btn-primary" onclick="generateExam()" style="padding: 8px 14px; font-size: 0.9rem;">🔄 Yeni 7 Soru Çek</button>
+            </div>
+            <div id="exam-container"></div>
+            <button class="btn btn-success" style="width: 100%; margin-top: 10px;" onclick="revealAllAnswers()">👀 Tüm Cevapları Göster ve Kontrol Et</button>
+        </div>
+
+        <!-- BÖLÜM 3: İSG RENK OYUNU -->
+        <div id="game" class="section">
+            <div class="game-box">
+                <p style="color: var(--muted); margin-bottom: 10px;">Puan: <strong id="score" style="color: var(--accent);">0</strong></p>
+                <h2 id="game-prompt" style="margin-bottom: 10px;">Yükleniyor...</h2>
+                <p id="game-feedback" style="height: 24px; font-weight: bold;"></p>
+                <div class="color-options">
+                    <button class="color-btn" style="background: #ef4444;" onclick="checkColor('Kırmızı')">🔴 Kırmızı</button>
+                    <button class="color-btn" style="background: #eab308; color: #0f172a;" onclick="checkColor('Sarı')">🟡 Sarı</button>
+                    <button class="color-btn" style="background: #3b82f6;" onclick="checkColor('Mavi')">🔵 Mavi</button>
+                    <button class="color-btn" style="background: #22c55e;" onclick="checkColor('Yeşil')">🟢 Yeşil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { cat: "Ahilik", q: "1. Ahilik kurumu yaklaşık kaç yıldır Anadolu'da varlığını sürdürmektedir ve toplumsal hayatın hangi alanlarını etkilemiştir?", a: "Yaklaşık 1000 yıldır; sosyal, ekonomik, dini, ahlaki, kültürel ve politik hayatı etkilemiştir." },
+            { cat: "Ahilik", q: "2. Günümüzde işletmelerin kural tanımaz uygulamalarının ve kontrolsüz kâr arzularının önlenmesinde Ahilik kültürünün rolü nedir?", a: "İş hayatını dürüstlük ve ahlaki ilkelere dayandırarak sorumsuzluk ve kural tanımazlığın önüne geçmesidir." },
+            { cat: "Meslek Etiği", q: "3. Ahilik ve Meslek Ahlakı İlkeleri'nde yer alan 'Riyayı terk etmek' ifadesi ne anlama gelir?", a: "İkiyüzlülük ve gösterişten uzak durarak dürüst ve samimi davranmaktır." },
+            { cat: "Meslek Etiği", q: "4. Meslek etiğinde yer alan 'İçi, dışı, özü, sözü bir olmak' prensibinin iş hayatındaki önemi nedir?", a: "Kişinin tutarlı, dürüst ve güvenilir bir mesleki kimlik kazanmasını sağlamaktır." },
+            { cat: "Ahilik", q: "5. Ahilik anlayışına göre makam ve mevki sahibi olan bir kişiden beklenen temel ahlaki tutum nedir?", a: "Makam ve mevki sahibi iken mütevazı (alçakgönüllü) olmaktır." },
+            { cat: "Ahilik", q: "6. Ahilik ilkelerine göre öfke anında sergilenmesi gereken doğru davranış tutumu nedir?", a: "Öfkesine hâkim olmak ve suçluya yumuşak davranmaktır." },
+            { cat: "İSG", q: "7. Tehlike nedir?", a: "İş yerinde var olan ya da dışarıdan gelebilecek, çalışanı veya iş yerini etkileyebilecek zarar verme potansiyelidir." },
+            { cat: "İSG", q: "8. Risk nedir?", a: "Tehlikeden kaynaklanabilecek kayıp, yaralanma ya da başka zararlı sonucun ortaya çıkma ihtimalidir." },
+            { cat: "İSG", q: "9. İş kazası nedir? Bir örnek veriniz.", a: "İş yerinde veya işin yürütümü sırasında meydana gelen, ölüme ya da bedensel/ruhsal zarara yol açan olaydır. (Örnek: Merdivenden düşüp kolunu kırmak)." },
+            { cat: "İSG", q: "10. Meslek hastalığı nedir?", a: "Yapılan işten veya çalışma ortamındaki mesleki risklere maruz kalmaktan kaynaklanan hastalıktır." },
+            { cat: "İSG", q: "11. Sağlık ve güvenlik işaretlerinde renklerin anlamları nelerdir?", a: "Kırmızı: Yasak/Tehlike/Yangın | Sarı: Uyarı/Dikkat | Mavi: Zorunluluk | Yeşil: Acil çıkış/İlk yardım/Güvenli bölge." },
+            { cat: "İSG", q: "12. Fiziksel risk etkenlerinden üç tanesini yazınız.", a: "Gürültü, titreşim, yetersiz aydınlatma." },
+            { cat: "İSG", q: "13. Kimyasal risk etkenlerinden üç tanesini yazınız.", a: "Toz, gaz, duman." },
+            { cat: "Senaryo", q: "14. (Ahmet Senaryosu) Tehlikeli durumlardan üç tanesini ve yol açabilecekleri riskleri yazınız.", a: "• Yoldan geçen kablo -> Takılıp düşme\n• Açıktaki teller -> Elektrik çarpması, yangın\n• Yere dökülen yağ -> Kayıp düşme" },
+            { cat: "Senaryo", q: "15. (Ahmet Senaryosu) Bu durumlar için alınması gereken tedbirler nelerdir?", a: "• Kablo: Kanal içinden/duvar kenarından geçirilir.\n• Teller: Enerji kesilir, yetkili değiştirir.\n• Yağ: Uyarı levhası konur, hemen temizlenir." },
+            { cat: "Senaryo", q: "16. Ahmet'in ayağının kayması iş kazası mı, ramak kala olay mıdır? Neden?", a: "Ramak kala olaydır. Çünkü zarar verme ihtimali olduğu hâlde yaralanma veya hasar olmadan atlatılmıştır." }
+        ];
+        function switchTab(e, tabId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            e.target.classList.add('active');
+            if(tabId === 'exam') generateExam();
+        }
+
+        let currentIndex = 0;
+        let learnedSet = new Set();
+
+        function renderCard() {
+            const card = document.getElementById('flashcard');
+            card.classList.remove('flipped');
+            setTimeout(() => {
+                document.getElementById('q-category').innerText = questions[currentIndex].cat;
+                document.getElementById('q-text').innerText = questions[currentIndex].q;
+                document.getElementById('a-text').innerText = questions[currentIndex].a;
+                document.getElementById('card-counter').innerText = `Soru ${currentIndex + 1} / ${questions.length}`;
+                document.getElementById('learned-counter').innerText = `Öğrenilen: ${learnedSet.size}`;
+                document.getElementById('progress-fill').style.width = `${(learnedSet.size / questions.length) * 100}%`;
+            }, 150);
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard(isLearned) {
+            if (isLearned) {
+                learnedSet.add(currentIndex);
+            } else {
+                learnedSet.delete(currentIndex);
+            }
+            currentIndex = (currentIndex + 1) % questions.length;
+            renderCard();
+        }
+
+        function generateExam() {
+            const container = document.getElementById('exam-container');
+            container.innerHTML = '';
+            const shuffled = [...questions].sort(() => 0.5 - Math.random()).slice(0, 7);
+
+            shuffled.forEach((item, idx) => {
+                container.innerHTML += `
+                    <div class="exam-card">
+                        <h3>Soru ${idx + 1}: ${item.q.replace(/^\d+\.\s*/, '')}</h3>
+                        <textarea placeholder="Aklında kalan anahtar kelimeleri buraya yaz..."></textarea>
+                        <div class="answer-reveal">
+                            <strong>Doğru Cevap:</strong><br>${item.a.replace(/\n/g, '<br>')}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function revealAllAnswers() {
+            document.querySelectorAll('.answer-reveal').forEach(el => el.style.display = 'block');
+        }
+
+        const colorTasks = [
+            { text: "Yasak, tehlike alarmı ve yangınla mücadele ekipmanı", ans: "Kırmızı" },
+            { text: "Uyarı ve dikkatli olunması gereken durumlar", ans: "Sarı" },
+            { text: "Baret takmak gibi uyulması zorunlu davranışlar", ans: "Mavi" },
+            { text: "Acil çıkış, ilk yardım ve güvenli bölge", ans: "Yeşil" }
+        ];
+        let currentTask = 0;
+        let score = 0;
+
+        function loadGame() {
+            currentTask = Math.floor(Math.random() * colorTasks.length);
+            document.getElementById('game-prompt').innerText = `"${colorTasks[currentTask].text}" hangi renktir?`;
+        }
+
+        function checkColor(selected) {
+            const feedback = document.getElementById('game-feedback');
+            if (selected === colorTasks[currentTask].ans) {
+                score += 10;
+                feedback.style.color = "#22c55e";
+                feedback.innerText = "Harika! Doğru bildin 🎉";
+            } else {
+                score = Math.max(0, score - 5);
+                feedback.style.color = "#ef4444";
+                feedback.innerText = `Yanlış! Doğrusu ${colorTasks[currentTask].ans} olacaktı.`;
+            }
+            document.getElementById('score').innerText = score;
+            setTimeout(() => {
+                feedback.innerText = "";
+                loadGame();
+            }, 1000);
+        }
+
+        renderCard();
+        loadGame();
+    </script>
+</body>
+</html>
