@@ -358,3 +358,19 @@ textarea:focus {
     .flashcard-wrapper { height: 320px; }
     .color-options { grid-template-columns: 1fr; }
 }
+.flashcard-wrapper {
+    height: 360px; /* Senaryo metni sığsın diye kart boyu biraz uzatıldı */
+}
+
+.scenario-box {
+    background: rgba(251, 191, 36, 0.12);
+    border-left: 3px solid var(--amber);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #fef3c7;
+    text-align: left;
+    margin-bottom: 12px;
+}
+
